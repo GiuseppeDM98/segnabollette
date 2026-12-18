@@ -283,7 +283,7 @@ export const referencePrices = sqliteTable('reference_prices', {
 }, (t) => [primaryKey({ columns: [t.series, t.month, t.band] })]);
 ```
 
-Migrazione `drizzle/0003_*.sql`. È l'unica tabella **senza `user_id`** (dato di mercato, non
+Migrazione `drizzle/0004_*.sql` (la `0003` esiste dal 2026-10-27: le persone per casa). È l'unica tabella **senza `user_id`** (dato di mercato, non
 dell'utente): `src/lib/db/repositories/reference-prices.ts` — `upsertReferencePricesQuery(db,
 rows)` e `listReferencePrices(db, series)` — è l'eccezione già dichiarata in `scope.test.ts` (01).
 `deleteAllUserData` non la tocca.
@@ -488,7 +488,10 @@ stampa i mesi aggiunti e quelli cambiati.
 | Integrazione | `bills.test.ts` esteso: due bollette gas `confirmed` dell'utente A (PCS 0,0390 la più vecchia, nullo la più recente) e una `replaced` con PCS 0,0400 e `period_end` più recente di tutte → `getLatestCalorificValueGj` = 0,0390; la stessa fornitura letta con l'id dell'utente B → `null`. | Togliere il filtro sullo stato → 0,0400. |
 | E2E | `dashboard.spec.ts` esteso (seed A, sola lettura): `tests/e2e/global-setup.ts` (01), dopo il seed, inserisce in `e2e.db` con `upsertReferencePricesQuery` righe PUN inventate per ogni mese da 15 mesi fa al mese corrente (`single` 200000, F1 100000, F2 200000, F3 300000, F23 250000 µ€/kWh, fonte `test`); `/forniture/<luce di seed A>` → nella tabella «Vedi i dati» del costo unitario le colonne «PUN Index GME (all'ingrosso)» e «ARERA vulnerabili — materia energia» con valori, e nella colonna PUN del mese scorso «0,2000 €/kWh» (`formatUnitPriceValue`) (la luce del seed è monoraria: `single`); la didascalia di T-31 e le due fonti; nessuna frase «PUN non importato»; `/forniture/<gas di seed A>` → le colonne «PSV — CMEM ARERA (all'ingrosso)» e «ARERA vulnerabili — vendita gas»; `/forniture/<acqua>` → nessuna colonna di riferimento. | `references` non passato al grafico → colonne assenti. |
 
-## 7. Collaudo guidato (WORKFLOW.md § 2)
+## 7. Collaudo (WORKFLOW.md § 2)
+
+Tutte le fasi sono della sessione. All'owner resta un passo, da chiedere nel primo messaggio: lo zip
+del GME, scaricato a mano (C3; D-32: le condizioni d'uso del GME vietano lo scaricamento automatico).
 
 - **A — Invarianza**: suite precedente verde; con `local.db` senza PUN importato il grafico della
   luce di seed A mostra la sola linea ARERA e sotto la frase «PUN non importato per i mesi mostrati:
@@ -497,43 +500,60 @@ stampa i mesi aggiunti e quelli cambiati.
   1. `pnpm riferimenti:update` (rete verso arera.it, **nessun costo**). Esito atteso dichiarato
      prima: i tre JSON scritti; CMEM settembre 2026 = 78,8021 €/MWh e 21.889.472 µ€/GJ; luce
      ottobre 2026 `single` 276440; gas settembre 2026 22.913.759 µ€/GJ; `pnpm lint` verde subito
-     dopo. Il diff dei JSON si guarda insieme e si committa (dati ARERA, CC BY-SA).
+     dopo. Il diff dei JSON lo legge la sessione, lo riassume nella pagina e lo committa con il resto
+     (dati ARERA, CC BY-SA).
   2. `pnpm riferimenti:pun` senza argomenti → «uso: pnpm riferimenti:pun -- <AnnoYYYY.zip>
      [--prod]» e nessuna scrittura.
   3. L'owner scarica **a mano** `Anno2026.zip` dalla pagina «Dati storici» MGP del GME (fuori dal
-     repo) e lancia `pnpm riferimenti:pun -- <percorso>` (senza `--prod`: scrive `local.db`). Esito
+     repo), con il PDF «Prezzo medio per fasce» di settembre 2026, e ne dà i percorsi; la sessione
+     lancia `pnpm riferimenti:pun -- <percorso>` (senza `--prod`: scrive `local.db`). Esito
      atteso, dichiarato prima: per settembre 2026 le ore 242 (F1), 174 (F2), 304 (F3), e i valori
-     uguali al centesimo a quelli del PDF «Prezzo medio per fasce» di settembre 2026 del GME, che
-     l'owner apre accanto (i valori si confrontano in chat e non si trascrivono in nessun file
-     tracciato: D-32); l'ultimo mese dello zip, non ancora finito, stampato «incompleto, non
-     importato» e assente da `reference_prices`.
+     uguali al centesimo a quelli del PDF, che la sessione legge e confronta (i valori non si
+     trascrivono in nessun file tracciato: D-32); l'ultimo mese dello zip, non ancora finito,
+     stampato «incompleto, non importato» e assente da `reference_prices`.
 - **D — Sotto la UI**: uno script usa e getta stampa `referenceLinesFor` per la «Luce» di seed A sul
   DB locale. Esito atteso, calcolato prima: la «Luce» del seed è monoraria (`band: null`, quindi
   `hasCommodityBands` falso, D-44), per cui in ogni mese con consumo `pun` = il PUN `single` del
   mese stampato al passo C3 ÷ 1000 (€/kWh) e `areraLuce` = la `single` del trimestre in
   `arera-luce-vulnerabili.json` ÷ 10⁶, senza pesatura sulle quote 40/30/30 delle letture; i mesi
-  senza PUN importato → `null`. I valori GME si confrontano in chat.
-- **F — Giro guidato** (al via dell'owner): (1) `/forniture/<luce>` — le linee tratteggiate si
-  distinguono dalle tue? (2) la didascalia si capisce? (3) `/forniture/<gas>?periodo=tutto` — il
-  PSV segue l'inverno? Non copre: la PWA (09).
+  senza PUN importato → `null`. I valori GME li confronta la sessione, fuori da ogni file tracciato.
+- **F — Prima e dopo** (obbligo 5), come seed A su `local.db`, a 390 × 844 e a 1280: prima di
+  toccare il codice, e a lavoro finito con il PUN importato (C3).
+  - `/forniture/<luce>` — cambia: il grafico del costo unitario prende le due linee tratteggiate
+    (PUN e ARERA), la didascalia e le fonti; aperto «Vedi i dati», la tabella prende una colonna
+    per linea. Si cerca: le linee tratteggiate si distinguono da quella dell'utente? la didascalia
+    si capisce?
+  - `/forniture/<gas>?periodo=tutto` — cambia: le due linee del gas. Si cerca: il PSV segue
+    l'inverno?
+  - `/forniture/<acqua>` — identica: l'acqua resta senza confronto (A5).
+  - lo stato di A, senza PUN importato — nuova: la sola linea ARERA e la frase «PUN non importato
+    per i mesi mostrati: vedi SETUP.md → Market references.».
+  - **Leggere**: le intestazioni nuove di «Vedi i dati», la didascalia e le fonti le legge un
+    agente che non ha letto la spec; le cifre delle colonne si ricalcolano dai JSON e da
+    `reference_prices` (come in D), non dal codice dell'app.
+  - Non copre: la PWA (09).
 - **G — Ripristino**: lo zip GME resta fuori dal repo (serve ancora agli import `--prod` di § 8);
   lo script usa e getta si cancella; `local.db` tiene il PUN importato (è il DB di sviluppo
   dell'owner).
 
 ## 8. Messa in esercizio
 
-Ordine (D-41):
-1. DDL: `drizzle/0003_*.sql` con `pnpm db:migrate:prod` **prima** del merge (all'OK dell'owner).
-2. Gate verdi, commit dell'implementazione e PR; stato della spec «implementata il <data>, branch `feature/08-market-references`» (riga «Stato» e
-   indice § 5).
-3. Merge della PR (lo fa l'owner) → deploy di produzione; i JSON ARERA arrivano col merge.
-4. Nella stessa sessione, dopo il deploy verde: l'owner lancia `pnpm riferimenti:pun --
-   <Anno2025.zip> --prod` e `pnpm riferimenti:pun -- <Anno2026.zip> --prod` (gli anni delle
-   bollette dell'owner; lo script stampa l'host di produzione prima di scrivere).
+Ordine (D-41, emendata il 2026-12-17). L'«ok» si ferma alla PR aperta (WORKFLOW.md § 3). I passi 2,
+3, 4 e 5 sono in produzione, quindi dell'owner (WORKFLOW.md § 2, obbligo 4): la sessione, se è
+ancora aperta, li dà uno per messaggio, con l'esito atteso.
+1. Cancelli verdi, la pagina del prima e del dopo, l'«ok»: il commit e la PR. Lo stesso commit porta
+   la riga 08 dell'indice § 5 a «unita il <data>», con ciò che la spec deve ancora alla produzione
+   (i passi 2, 4 e 5).
+2. DDL: `drizzle/0004_*.sql` con `pnpm db:migrate:prod` **prima** del merge (con un sì dell'owner).
+3. Merge della PR (l'owner, o la sessione quando lui scrive «ok, unisci») → deploy di produzione; i
+   JSON ARERA arrivano col merge.
+4. Dopo il deploy verde l'owner lancia `pnpm riferimenti:pun -- <Anno2025.zip> --prod` e
+   `pnpm riferimenti:pun -- <Anno2026.zip> --prod` (gli anni delle bollette dell'owner; lo script
+   stampa l'host di produzione prima di scrivere).
 5. Misura di chiusura, in produzione: il grafico della luce mostra PUN e ARERA, quello del gas CMEM
    e vendita vulnerabili, e nessuna frase «PUN non importato».
-6. Esito, gotchas e stato «in esercizio» li scrive la chiusura della sessione, in un commit su
-   `docs/08-in-esercizio` e la sua PR (D-41).
+6. La sessione dopo, al suo avvio, toglie dalla riga 08 dell'indice i passi che trova fatti, e
+   scrive esito e gotchas nei loro posti.
 
 Manutenzione (SETUP.md): una volta al mese, su un branch `feature/riferimenti-<AAAA-MM>` creato da
 `main` aggiornato, `pnpm riferimenti:update`, un commit dei soli JSON e una PR verso `main` (il nome
@@ -581,41 +601,24 @@ già importati si sovrascrivono, l'ultimo incompleto resta fuori fino all'import
   CLAUDE.md § Not yet present.
 - Il «cliente tipo» ARERA (spesa totale con le imposte) → CLAUDE.md § Not yet present.
 
-## 11. Prompt per implementarla
+## 11. Come si implementa
+
+`/implementa doc/v1/08-riferimenti-di-mercato.md`
 
 Modello: Claude Opus 5.5, effort high. Taglia: **M**.
 
-```
-Ciao, in questa sessione implemento la spec doc/v1/08-riferimenti-di-mercato.md.
+Oltre ai passi del comando, questa spec chiede:
 
-Prima di tutto: `git switch main`, `git pull`, `git branch --show-current` deve dire main; crea
-feature/08-market-references e SESSION_NOTES.md.
-
-Contesto, prima di toccare qualsiasi altro file:
-- Leggi WORKFLOW.md (regole di sessione e collaudo; § 3 dice come si applicano qui)
-- Leggi AGENTS.md (CLAUDE.md è già nel contesto), doc/guide/calcoli.md, doc/guide/app.md
-- Leggi COMMENTS.md e DEVELOPMENT_GUIDELINES.md
-- Leggi DESIGN.md (token dei grafici) e doc/guide/estrazione.md
-- Leggi doc/v1/00-INDICE.md per intero e poi la spec 08 INTERA
+- Leggi doc/guide/calcoli.md, doc/guide/app.md, doc/guide/estrazione.md e DESIGN.md (token dei
+  grafici).
 - Controlla con un grep che i contratti C-1, C-2, C-4, C-7, C-8, C-11, C-12, C-13, C-15, C-22
   esistano con i nomi e le firme dell'indice (in particolare SupplyMonth.hasCommodityBands della
   02, il tipo ReferenceLine in src/lib/charts/series.ts, UnitPriceChart, getSupplyDashboard e
   formatUnitPriceValue della 04, loadProductionTarget in scripts/production-target.ts della 05,
   i token --color-reference-wholesale e --color-reference-arera in DESIGN.md e nel CSS, e
-  tests/e2e/global-setup.ts della 01)
-
-Implementa la spec 08 esattamente come scritta: § 4 è la soluzione, § 6 i test con le mutazioni
-che li provano portanti, § 7 il collaudo (fase per fase, esito atteso prima; lo zip del GME lo
-scarico io a mano), § 9 la documentazione. Il PUN non entra mai in un file del repo: nei test solo
-prezzi inventati (100, 200, 300 €/MWh), i valori veri si confrontano in chat. Non decidere nulla
-che la spec ha già deciso; se trovi un punto che la spec non copre, fermati e chiedimelo con
-AskUserQuestion. Le etichette della serie non entrano nel codice.
-
-Alla fine, nell'ordine di § 8: `pnpm db:migrate:prod` al mio OK; gate verdi; riassumi il diff,
-scrivi lo stato «implementata il <data>, branch `feature/08-market-references`» nella riga «Stato» della spec e in § 5
-dell'indice, aggiorna CLAUDE.md → Latest, chiedimi l'OK per il commit dell'implementazione e apri la PR.
-Il merge lo faccio io; dopo il deploy verde, nella stessa sessione, lancio gli import del PUN con
---prod e facciamo insieme la misura di chiusura in produzione. Poi la chiusura della
-sessione: esito, gotchas e stato «in esercizio» nei loro posti, commit su docs/08-in-esercizio e
-PR (D-41).
-```
+  tests/e2e/global-setup.ts della 01).
+- Lo zip del GME lo scarico io a mano (§ 7 C3): chiedimene il percorso nel primo messaggio, con
+  quello del PDF «Prezzo medio per fasce» di settembre 2026.
+- Il PUN non entra mai in un file del repo: nei test solo prezzi inventati (100, 200, 300 €/MWh),
+  i valori veri non si scrivono in nessun file tracciato.
+- Dopo l'«ok», i passi in produzione nell'ordine di § 8.

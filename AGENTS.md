@@ -1,6 +1,6 @@
 # AGENTS.md — Operating manual for coding agents
 
-> Read **WORKFLOW.md** first (session rules, guided verification). This file is the core of the
+> Read **WORKFLOW.md** first (session rules, verification). This file is the core of the
 > repo-wide rules; domain narratives go to `doc/guide/<tema>.md` as they are born (a stub stays
 > here). Every rule below holds for all the code; a section marked *(from spec NN)* describes what
 > that spec installs and is updated by it, and a name tagged *(from spec NN)* inside a rule does
@@ -336,7 +336,7 @@ Database: `db:generate`, `db:migrate`, `db:studio`, `db:seed`, `db:migrate:prod`
   exhausted 16 GB, and Claude Code reaped the background `pnpm dev`. Its orphan `next dev` kept
   answering on :3000 with its workers dead (`POST /api/auth/sign-in/email` → 500, «Jest worker
   encountered 2 child process exceptions»): kill the project's `node` processes and restart
-  `pnpm dev`; a tour script stops when the sign-in is not 200 instead of opening `/accedi`.
+  `pnpm dev`; a verification script stops when the sign-in is not 200 instead of opening `/accedi`.
 - 2026-10-25 — Vercel CLI 65.2.0: `vercel link --yes --project` also connects the GitHub repository
   (no `git connect` needed) and writes `VERCEL_OIDC_TOKEN` into `.env.local`; `blob create-store
   --environment development` rewrites `.env.local` with the Development variables (the development
@@ -365,7 +365,7 @@ Database: `db:generate`, `db:migrate`, `db:studio`, `db:seed`, `db:migrate:prod`
 - 2026-10-25 — TypeScript 7 lib: `new Response(bytes)` refuses a `Uint8Array<ArrayBufferLike>`;
   `new Response(new Uint8Array(bytes))` (a copy on an `ArrayBuffer`) type-checks.
 - 2026-10-25 — `pnpm dev` does not migrate `local.db`: after a spec with a migration the first
-  page fails with «no such table» until `pnpm db:migrate` runs. In a guided verification's
+  page fails with «no such table» until `pnpm db:migrate` runs. In a verification's
   change of context, migrate first and read the dev server's log: an RSC payload can hold the
   expected text while the server logs the error.
 - 2026-10-25 — A component placed both in a page and in a column (`BillForm` in the review) lays
@@ -388,7 +388,7 @@ Database: `db:generate`, `db:migrate`, `db:studio`, `db:seed`, `db:migrate:prod`
 ## 12. Definition of done (per session)
 
 Gates green (§ 10), the spec's § 7 verification done with the expected outcome stated first and the
-outcome written in CLAUDE.md → Latest, the spec's `Stato` line and `doc/v1/00-INDICE.md § 5`
-updated, § 9 documentation written, SESSION_NOTES.md folded and deleted, one commit after the
-owner's OK (specs 05–09: the implementation commit before the merge, then the production
-verification and a closing commit on `docs/<NN>-in-esercizio`, WORKFLOW.md § 3).
+outcome written in CLAUDE.md → Latest, the spec's row in `doc/v1/00-INDICE.md § 5` updated and its
+file deleted, § 9 documentation written, SESSION_NOTES.md folded and deleted, one commit after the
+owner's OK, which stops at the open PR; what the spec still owes to production stays in that row
+(WORKFLOW.md § 3).

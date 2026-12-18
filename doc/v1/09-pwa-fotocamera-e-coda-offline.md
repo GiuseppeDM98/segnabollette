@@ -49,16 +49,16 @@
 
 - **D-9** (PWA come segnaprezzi), **D-28** (autolettura a mano: in coda anche quella), **D-39**
   (tema: i colori del manifest seguono DESIGN.md).
-- **D-41** (collaudo in produzione dopo il merge): commit dell'implementazione e PR prima del merge (stato
-  «implementata il <data>, branch `feature/09-pwa-offline`»); dopo il merge, nella stessa sessione, il giro F sui telefoni;
-  esito, gotchas e stato «in esercizio» nel commit di chiusura su `docs/09-in-esercizio`; poi una
-  breve sessione di chiusura di soli documenti dichiara la v1 completa (§ 8).
+- **D-41** (collaudo in produzione dopo il merge; emendata il 2026-12-17): un commit e la PR prima
+  del merge; dopo il merge i passi F1–F5 sui telefoni, in produzione, sono dell'owner; ciò che
+  resta da fare lo porta `CLAUDE.md` → Latest, e «v1 completa» la scrive la sessione che lo trova
+  fatto (§ 8).
 - **D-42** (estrazione solo al clic): la coda carica i file, chiama `…/uploaded` e si ferma;
   l'estrazione compare `queued` in «Da rivedere» con «Estrai (circa X $)».
 - **D-47** (autolettura nel futuro rifiutata): `POST /api/readings` passa
   `{ today: romeToday(Date.now()) }` a `createSelfReadings`.
-- **D-55** (nessuna prova della fotocamera dal telefono in sviluppo): «Scatta foto» si prova nel
-  giro F in produzione, fotografando una bolletta digitale aperta sullo schermo del computer.
+- **D-55** (nessuna prova della fotocamera dal telefono in sviluppo): «Scatta foto» si prova in
+  produzione (§ 7 F3), fotografando una bolletta digitale aperta sullo schermo del computer.
 - **D-59** (ripresa dei caricamenti interrotti): la voce ricorda il passo
   (`stage: 'create' | 'upload' | 'uploaded'`) e i `documents`; una risposta «doppione» con
   `documents` riprende il caricamento su quei pathname; un 404 di `…/uploaded` con lo stage già a
@@ -571,10 +571,11 @@ l'id della riga con lo stesso `register` e lo stesso `value`, altrimenti la inse
 | E2E | `isolamento.spec.ts` esteso con `POST /api/readings` come in § 4.7. | Togliere `userId` dal `WHERE` di `getSupply` → l'utente del test scrive una lettura sulla fornitura di seed B. |
 | E2E | `a11y.spec.ts` esteso a `/offline`; axe in `pwa.spec.ts` sulle sezioni della coda (casi 4 e 5). | Il pulsante «Riprova» di `/offline` ridotto a un'icona senza testo né `aria-label` → violazione `button-name`. |
 
-## 7. Collaudo guidato (WORKFLOW.md § 2)
+## 7. Collaudo (WORKFLOW.md § 2)
 
-In locale, prima del commit (A, C, D); in produzione, dopo il merge (F, G; F5 nella sessione di
-chiusura, § 8). La fotocamera del telefono non si prova in sviluppo (D-55).
+In locale, prima del commit, tutte le fasi sono della sessione (A, C, D, F, G). In produzione, dopo
+il merge, restano all'owner i passi sui telefoni (F1–F5): un telefono vero e la produzione
+(WORKFLOW.md § 2, obbligo 4). La fotocamera del telefono non si prova in sviluppo (D-55).
 
 - **A — Invarianza**: atteso: suite precedente verde con i service worker bloccati nei progetti
   `mobile`, `desktop`, `closed`, e `pwa.spec.ts` assente da `mobile` e `desktop` (l'elenco dei test
@@ -586,8 +587,38 @@ chiusura, § 8). La fotocamera del telefono non si prova in sviluppo (D-55).
   di oggi → atteso 404 e nessuna riga nuova; con la «Luce» di seed A → 201; lo stesso corpo una
   seconda volta → 201 con gli stessi `readingIds` e nessuna riga in più; con la data di domani → 400
   «La lettura non può essere nel futuro.».
-- **F — Giro guidato sui telefoni** (al via dell'owner, in **produzione** dopo il merge, perché
-  servono HTTPS e il dominio vero):
+- **F — Prima e dopo** (obbligo 5), in locale come seed A, a 390 × 844 e a 1280, prima di toccare
+  il codice e a lavoro finito, con i fake di Blob e dell'estrazione (`E2E_FAKE_SERVICES=1` sulla
+  riga di comando: indice C-1):
+  - `/impostazioni` — cambia: compare «Installa l'app» (A7). Il pulsante di Android c'è solo dopo
+    l'evento `beforeinstallprompt`: lo simula un passo `script` del piano, come il caso (7) di
+    `pwa.spec.ts`. Le istruzioni per iPhone, con l'avviso dei 7 giorni, compaiono solo su Safari:
+    se non si riescono a fotografare la pagina lo dice, e restano al passo 2 sui telefoni.
+  - `/offline` — nuova: il testo che manda ad aprire «Letture» o «Carica bolletta» con la rete
+    (D-60), e «Riprova».
+  - `/letture` — cambia (A3, A6): a pagina aperta un passo `script` toglie la rete
+    (`page.context().setOffline(true)`, D-60) e compare il banner «Sei offline»; «Salva» di
+    un'autolettura dà «Salvata in coda: parte appena torni in rete» e la lettura fra quelle in
+    coda, con il suo stato; rimessa la rete, la lettura è nell'elenco e la coda è vuota.
+  - `/bollette/carica`, poi `/bollette/da-rivedere` — cambia (A3, A6): senza rete, «Carica» di un
+    PDF sintetico di `tests/fixtures/bills/` dà «Salvata in coda: parte appena torni in rete», e
+    «Da rivedere» mostra la sezione «In attesa di rete»; rimessa la rete, la bolletta è in «Da
+    rivedere» «in coda» con «Estrai (circa X $)», e nessuna estrazione è partita (D-42).
+  - una voce non riuscita — nuova (A4, A6): con una risposta 422 finta a `POST /api/readings`
+    (`prepara` del piano, `context.route`) la voce dice «non riuscita: <messaggio>», con «Riprova»
+    ed «Elimina».
+  - **Usare**: «Riprova» ed «Elimina» sulla voce non riuscita; su una voce in corso «Elimina» non
+    c'è (A6).
+  - **Leggere**: le parole nuove («Sei offline», «Salvata in coda: parte appena torni in rete», «In
+    attesa di rete», «Installa l'app», l'avviso dei 7 giorni, il testo di `/offline`) le legge un
+    agente che non ha letto la spec.
+  - **Fuori dalla portata di una fotografia**: il service worker, che lo strumento delle
+    fotografie tiene spento. Le cache e `/offline` al posto di una navigazione senza rete li prova
+    `pwa.spec.ts` sul build di produzione (§ 6); l'installazione, la fotocamera, la coda su un
+    telefono vero e «Nuova versione disponibile» sono i passi qui sotto.
+
+  **Sui telefoni, in produzione, dopo il merge** (dell'owner: un telefono vero, e servono HTTPS e il
+  dominio vero; la sessione, se è ancora aperta, dà un passo per messaggio, con l'esito atteso):
   1. Android (Chrome): Impostazioni → «Installa l'app» → icona sulla home; aprirla: si apre a tutto
      schermo con il nome «Bollette»?
   2. iPhone (Safari): le istruzioni in Impostazioni; «Aggiungi alla schermata Home»; l'icona e il
@@ -601,29 +632,29 @@ chiusura, § 8). La fotocamera del telefono non si prova in sviluppo (D-55).
      (circa 0,30 $ a bolletta) e solo al suo OK l'owner preme «Estrai» → la revisione si apre.
   4. Pagina offline: con la modalità aereo, toccare una voce della navigazione → atteso il testo di
      `/offline` (D-60: l'app aperta a freddo senza rete mostra la stessa pagina).
-  5. Nella sessione di chiusura, dopo il merge della sua PR (un deploy nuovo cambia `sw.js`): aprire
+  5. Al primo deploy dopo quello della 09 (un deploy nuovo cambia `sw.js`): aprire
      l'app installata → atteso il toast «Nuova versione disponibile» → «Aggiorna» → la pagina si
      ricarica una volta sola.
   Che cosa NON copre: notifiche (non previste nella v1), sincronizzazione in background su iOS (non
   esiste), apertura dell'app a freddo senza rete con la coda (D-60).
-- **G — Ripristino**: l'autolettura di prova di D in `local.db` si elimina dalla UI; la bolletta del
-  collaudo F, se l'owner non la vuole, si elimina dalla UI (file compresi); la coda del telefono è
-  vuota (nessuna voce in «In attesa di rete» né in «Letture»).
+- **G — Ripristino**: l'autolettura di prova di D in `local.db` si elimina dalla UI, come le voci e
+  la bolletta di prova di F in locale; la bolletta dei passi sui telefoni, se l'owner non la vuole,
+  si elimina dalla UI (file compresi); la coda del telefono è vuota (nessuna voce in «In attesa di
+  rete» né in «Letture»).
 
 ## 8. Messa in esercizio
 
 - Nessuna migrazione; nessuna variabile.
-- Ordine (D-41): gate verdi e collaudo locale (A, C, D), commit dell'implementazione e PR (stato «implementata il
-  <data>, branch `feature/09-pwa-offline`» nella riga Stato, nell'indice § 5 e in CLAUDE.md → Latest); merge dall'owner → il
-  deploy di produzione pubblica `sw.js`, manifest e icone; nella stessa sessione il giro F1–F4 sui
-  due telefoni (misura di chiusura) e G; esito, gotchas e stato «in esercizio» nella chiusura della
-  sessione (riga Stato, indice § 5, CLAUDE.md → Latest, lezioni in `doc/guide/pwa.md` e AGENTS.md
-  § 11), commit su `docs/09-in-esercizio` e PR (D-41).
-- La 09 è l'ultima della serie: una breve **sessione di chiusura di soli documenti** (branch
-  `docs/v1-chiusura` da `main` aggiornato, prompt in § 11) scrive CLAUDE.md → Latest «v1
-  completa» e in README.md lo stato «v1 completa», fa il suo commit e la sua PR;
-  dopo il merge, F5 con l'owner. L'esito di F5 resta in `SESSION_NOTES.md` per la prima sessione
-  dopo la v1 (se il toast non compare, quella sessione lo scrive in CLAUDE.md § Known Issues).
+- Ordine (D-41, emendata il 2026-12-17): cancelli verdi e collaudo locale (A, C, D, F, G), la pagina
+  del prima e del dopo, l'«ok»: il commit e la PR (l'«ok» si ferma lì: WORKFLOW.md § 3). Merge
+  dell'owner (o della sessione quando lui scrive «ok, unisci») → il deploy di produzione pubblica
+  `sw.js`, manifest e icone. Poi i passi F1–F4 sui due telefoni (misura di chiusura) e la parte di G
+  sul telefono: sono dell'owner, e la sessione, se è ancora aperta, glieli dà uno per messaggio.
+- La 09 è l'ultima della serie: il suo commit porta via la cartella `doc/v1/` (indice § 8) e scrive
+  in CLAUDE.md → Latest ciò che la spec deve ancora alla produzione: F1–F4, e F5 al primo deploy
+  dopo il suo. La sessione che li trova fatti scrive CLAUDE.md → Latest «v1 completa» e in README.md
+  lo stato «v1 completa», e le lezioni dei telefoni in `doc/guide/pwa.md` e AGENTS.md § 11; se il
+  toast di F5 non compare lo scrive in CLAUDE.md § Known Issues.
 
 ## 9. Documentazione
 
@@ -637,7 +668,7 @@ Nella sessione della 09:
 - `AGENTS.md` § 8: stub che rimanda a `doc/guide/pwa.md` (con le regole di cache di § 5); § 7:
   l'eccezione documentata ai colori letterali diventa `src/lib/pwa/brand-colors.ts`; § 11 Gotchas
   nuove con la data.
-- `CLAUDE.md`: Latest («09 implementata»); § Key Features (PWA e coda); § Not yet present
+- `CLAUDE.md`: Latest («09 unita», con ciò che deve ancora alla produzione: § 8); § Key Features (PWA e coda); § Not yet present
   aggiornato: restano notifiche push, dashboard offline, Web Share Target e badge; si aggiungono
   «modifiche offline di bollette già salvate», «sincronizzazione in background su iOS (non esiste)»
   e «apertura dell'app a freddo senza rete (la coda vale per la pagina già aperta)» (D-60).
@@ -646,8 +677,8 @@ Nella sessione della 09:
 - `README.md`: § What it does (installabile, offline).
 - `WORKFLOW.md` § 3: la riga `pnpm icons` è vera; il progetto `pwa` nella riga dei browser test.
 
-Nella sessione di chiusura (§ 8): stato «in esercizio» della 09 (riga Stato e indice § 5),
-CLAUDE.md → Latest «v1 completa», README.md lo stato «v1 completa», lezioni del giro F.
+Nella sessione che trova fatti i passi sui telefoni (§ 8): CLAUDE.md → Latest «v1 completa»,
+README.md lo stato «v1 completa», le lezioni di F1–F5.
 
 ## 10. Fuori ambito, dichiarato
 
@@ -659,59 +690,19 @@ CLAUDE.md → Latest «v1 completa», README.md lo stato «v1 completa», lezion
 - Badge dell'app e Web Share Target (aprire un PDF «con Segnabollette» dalla mail) → CLAUDE.md § Not
   yet present.
 
-## 11. Prompt per implementarla
+## 11. Come si implementa
+
+`/implementa doc/v1/09-pwa-fotocamera-e-coda-offline.md`
 
 Modello: Claude Opus 5.5, effort high. Taglia: **M**.
 
-```
-Ciao, in questa sessione implemento la spec doc/v1/09-pwa-fotocamera-e-coda-offline.md.
+Oltre ai passi del comando, questa spec chiede:
 
-Prima di tutto: `git switch main`, `git pull`; `git branch --show-current` deve dire main; crea il
-branch feature/09-pwa-offline e SESSION_NOTES.md.
-
-Contesto, prima di toccare qualsiasi altro file:
-- Leggi WORKFLOW.md (regole di sessione e collaudo; § 3 dice come si applicano qui)
-- Leggi AGENTS.md (CLAUDE.md è già nel contesto), DESIGN.md, doc/guide/app.md, doc/guide/estrazione.md
-- Leggi COMMENTS.md e DEVELOPMENT_GUIDELINES.md
-- Leggi doc/v1/00-INDICE.md per intero e poi la spec 09 INTERA
+- Leggi DESIGN.md, doc/guide/app.md, doc/guide/estrazione.md.
 - Controlla con un grep che i contratti C-3, C-4, C-5, C-7, C-8, C-9, C-12, C-13, C-16, C-17, C-18,
   C-23, C-24 esistano con i nomi e le firme dell'indice (in particolare: le route di T-22 con la
   risposta doppione `{ duplicateOf, duplicateStatus, documents? }`, uploadDocumentFile,
   createSelfReadings(db, userId, rawInput, { today }), AppShell con reviewCount, SelfReadingForm
-  che invia un SelfReadingInput, delete-account.tsx, signUpTestUser, il progetto Vitest `unit`)
-
-Implementa la spec 09 esattamente come scritta: § 4 è la soluzione, § 6 i test con le mutazioni
-che li provano portanti, § 7 il collaudo (fase per fase, esito atteso prima; A, C, D in locale prima
-del commit), § 9 la documentazione. Non decidere nulla che la spec ha già deciso; se trovi un punto
-che la spec non copre, fermati e chiedimelo con AskUserQuestion. Le etichette della serie non
-entrano nel codice.
-
-Alla fine, in quest'ordine: gate verdi; riassumi il diff; scrivi lo stato «implementata il <data>,
-branch `feature/09-pwa-offline`» nella riga «Stato» della spec e in § 5 dell'indice, aggiorna CLAUDE.md → Latest; chiedimi
-l'OK per il commit dell'implementazione e apri la PR. Dopo il mio merge e il deploy di produzione facciamo
-insieme il giro F1–F4 di § 7 sui telefoni e G (l'estrazione reale la avvio io con «Estrai» solo
-dopo che mi hai detto il costo, circa 0,30 $, e ti ho dato l'OK). Poi la chiusura
-della sessione: esito, gotchas e stato «in esercizio» nei loro posti, commit su
-docs/09-in-esercizio e PR (D-41).
-```
-
-Sessione di chiusura (soli documenti, dopo il giro F). Modello: Claude Opus 5.5, effort medium.
-Taglia: **S**.
-
-```
-Ciao, in questa sessione chiudo la serie v1: è la sessione di soli documenti di
-doc/v1/09-pwa-fotocamera-e-coda-offline.md § 8.
-
-Prima di tutto: su `main` aggiornato (`git switch main`, `git pull`; `git branch --show-current`
-deve dire main) crea il branch docs/v1-chiusura e SESSION_NOTES.md. Scrivi CLAUDE.md → Latest
-«v1 completa» e in README.md lo stato «v1 completa» (l'esito della 09 l'ha già scritto il suo
-commit di chiusura, D-41).
-
-Leggi WORKFLOW.md e la spec 09 § 7 (F5) e § 8. Nessun codice. Controlla con
-`grep -n "Stato" doc/v1/*.md` che stato e indice dicano la stessa cosa, e la misura dei caratteri di
-CLAUDE.md (indice § 7 regola 3).
-
-Alla fine: riassumi il diff, chiedimi l'OK per il commit (uno solo) e apri la PR. Dopo il mio merge
-facciamo F5 di § 7 (il toast «Nuova versione disponibile» dell'app installata); il suo esito va in
-SESSION_NOTES.md, che resta per la prima sessione dopo la v1.
-```
+  che invia un SelfReadingInput, delete-account.tsx, signUpTestUser, il progetto Vitest `unit`).
+- Dopo l'«ok» e il merge, i passi F1–F4 di § 7 sui telefoni e G: l'estrazione reale la avvio io con
+  «Estrai» solo dopo che mi hai detto il costo, circa 0,30 $, e ti ho dato l'OK.
