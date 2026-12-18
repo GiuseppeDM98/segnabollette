@@ -320,7 +320,7 @@ EXAMPLE (invented figures)
 network, component power, quantity 3, quantityUnit kW, unitPriceMicros 1800000, amountCents 540.
 ```
 
-Then re-extract **that** bill in a guided verification (the owner's OK and the cost first), compare
+Then re-extract **that** bill in a verification (the owner's OK and the cost first), compare
 with the printed lines, and keep the example only if the result is right. The prompt's category
 list mirrors `LINE_CATEGORIES` (WARNING in `src/lib/domain/types.ts`).
 
@@ -374,7 +374,7 @@ bundle) `src/lib/container.ts` swaps both services:
 access tests, `doc/guide/app.md` § 8);
 the same bytes at every run, so the names never change. `luce-pellicano-rotta.pdf` is the
 electricity bill with another issue date, mapped to `{ "fail": "unavailable" }`. Real bills never
-enter the repository: they stay in the owner's folder and are tried only in a guided verification.
+enter the repository: they stay in the owner's folder and are tried only in a verification.
 
 The service tests use the same pieces (`src/lib/extraction/testing/`): `tempBlobStore`,
 `uploadFixture`, `runFixture`, `scriptedExtractor` (outcomes in turn, after an optional hook).

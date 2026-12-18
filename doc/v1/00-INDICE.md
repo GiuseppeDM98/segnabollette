@@ -13,7 +13,9 @@
 > ritiro: generato il 2026-10-24** in una sessione a sé (`doc/v1/PROMPT-RITIRO.md`, da
 > `08_CREA_RITIRO_SPEC.md`). **La 01 (PR #3), la 02 (PR #5), la 03 (PR #7) e la 04 (PR #9)
 > sono in esercizio e ritirate il 2026-10-24; la 05 (PR #11) il 2026-10-25; la 06 (PR #14) il
-> 2026-10-26.**
+> 2026-10-26.** **Dal 2026-12-17 il ritiro non esiste più** (§ 7 regola 6): il prompt è uscito il
+> 2026-12-18 (`git log -- doc/v1/PROMPT-RITIRO.md`), insieme al file della 07, in esercizio dal
+> 2026-10-27 (PR #18).
 
 ## 1. Il tema, con le parole dell'owner (2026-10-24)
 
@@ -170,9 +172,9 @@ automatica contro le query senza `userId`, `Date.now()` dentro due servizi.
 | # | Decisione | Spec |
 |---|---|---|
 | D-12 | Repo **`segnabollette`**, app **«Segnabollette»**. | tutte |
-| D-13 | Spec in `doc/v1/` con `00-INDICE.md` (convenzione Hub: NN-slug.md, D-N/T-N/C-N, `PROMPT-RITIRO.md` generato con il prompt 08 dopo la lettura adversariale). DESIGN.md e PRODUCT.md nascono nella spec della UI (03) con la skill impeccable; fino ad allora CLAUDE.md li dichiara in § Not yet present. | tutte, 03 |
+| D-13 | Spec in `doc/v1/` con `00-INDICE.md` (convenzione Hub: NN-slug.md, D-N/T-N/C-N, `PROMPT-RITIRO.md` generato con il prompt 08 dopo la lettura adversariale; **emendata il 2026-12-17**: il ritiro e il suo prompt non esistono più, § 7 regola 6). DESIGN.md e PRODUCT.md nascono nella spec della UI (03) con la skill impeccable; fino ad allora CLAUDE.md li dichiara in § Not yet present. | tutte, 03 |
 | D-14 | I riferimenti di mercato sono **file committati** in `data/` aggiornati da uno script `pnpm riferimenti:update` lanciato dall'owner, **non un cron** (come l'ISTAT di segnaprezzi). Vale per i dati ARERA; il PUN segue D-32. | 08 |
-| D-41 | (2026-10-24, lettura adversariale) **Collaudo in produzione dopo il merge**: dalla 05 alla 09 la sessione fa il commit dell'implementazione e la PR **prima** del merge (stato «implementata»); dopo il merge, nella stessa sessione, il collaudo in produzione con l'owner; poi la chiusura della sessione: esito, gotchas e stato «in esercizio» scritti nei loro posti, `SESSION_NOTES.md` eliminato, un commit di chiusura su `docs/<NN>-in-esercizio` da `main` aggiornato e la sua PR (**rivista il 2026-10-25**, decisione dell'owner: prima l'esito restava in `SESSION_NOTES.md` per il commit della sessione successiva). È l'unica eccezione a «un solo commit per sessione» (WORKFLOW.md § 3); il ritiro della spec segue in una sessione a sé. | 05–09 |
+| D-41 | (2026-10-24, lettura adversariale) **Collaudo in produzione dopo il merge**: dalla 05 alla 09 la sessione fa il commit dell'implementazione e la PR **prima** del merge (stato «implementata»); dopo il merge, nella stessa sessione, il collaudo in produzione con l'owner; poi la chiusura della sessione: esito, gotchas e stato «in esercizio» scritti nei loro posti, `SESSION_NOTES.md` eliminato, un commit di chiusura su `docs/<NN>-in-esercizio` da `main` aggiornato e la sua PR (**rivista il 2026-10-25**, decisione dell'owner: prima l'esito restava in `SESSION_NOTES.md` per il commit della sessione successiva). È l'unica eccezione a «un solo commit per sessione» (WORKFLOW.md § 3); il ritiro della spec segue in una sessione a sé. **Emendata il 2026-12-17** (decisione dell'owner sul metodo, in tutti i repo): un commit solo per sessione, e l'«ok» si ferma alla PR aperta (WORKFLOW.md § 3). Il collaudo in produzione dopo il merge resta, ed è dell'owner (WORKFLOW.md § 2, obbligo 4: la produzione): la sessione, se è ancora aperta, glielo dà un passo per messaggio; ciò che resta sta nella riga della spec in § 5, e lo toglie la sessione dopo quando lo trova fatto. Niente commit di chiusura su `docs/<NN>-in-esercizio`, niente ritiro. | 05–09 |
 
 ### 3.3 Estrazione con Claude (2026-10-24)
 
@@ -295,7 +297,7 @@ automatica contro le query senza `userId`, `Date.now()` dentro due servizi.
 | 04 | Dashboard e grafici | `feature/04-dashboard` | 03 (ritirata il 2026-10-24) | in esercizio il 2026-10-24, PR #9; ritirata il 2026-10-24 |
 | 05 | Messa in esercizio: Vercel, Turso, Blob | `feature/05-deploy` | 04 (ritirata il 2026-10-24) | in esercizio il 2026-10-25, PR #11; ritirata il 2026-10-25 |
 | 06 | Caricamento su Blob ed estrazione con Claude | `feature/06-extraction` | 05 (ritirata il 2026-10-25) | in esercizio il 2026-10-26, PR #14; ritirata il 2026-10-26 |
-| 07 | Import multiplo | `feature/07-bulk-import` | 06 (ritirata il 2026-10-26) | in esercizio il 2026-10-27, PR #18 |
+| 07 | Import multiplo | `feature/07-bulk-import` | 06 (ritirata il 2026-10-26) | in esercizio il 2026-10-27, PR #18; file tolto il 2026-12-18 (§ 7 regola 6) |
 | 08 | Riferimenti di mercato | `feature/08-market-references` | 07 | scritta 2026-10-24; riletta 2026-10-24 |
 | 09 | PWA, fotocamera e coda offline | `feature/09-pwa-offline` | 08 | scritta 2026-10-24; riletta 2026-10-24 |
 
@@ -305,8 +307,8 @@ bollette passate, la 08 il confronto col mercato, la 09 l'app installata e offli
 dalla 07 solo per l'ordine (un branch alla volta), non per codice: la 08 tocca il grafico del costo
 unitario (04) e lo schema (02). Una spec parte solo quando la precedente è **in esercizio** (§ 7).
 La 01, la 02, la 03 e la 04 sono ritirate (2026-10-24), la 05 il 2026-10-25, la 06 il 2026-10-26;
-la 07 è in esercizio dal 2026-10-27: prossimo passo, il suo ritiro (`PROMPT-RITIRO.md`), poi il
-prompt in fondo alla 08.
+la 07 è in esercizio dal 2026-10-27 e il suo file è uscito il 2026-12-18: prossimo passo,
+`/implementa doc/v1/08-riferimenti-di-mercato.md`.
 
 ## 6. Contratti condivisi fra spec (da usare IDENTICI: nome, firma, file)
 
@@ -350,29 +352,33 @@ questa tabella e OGNI spec viva che lo cita (testo e prompt in fondo).
    `node -e "console.log([...require('fs').readFileSync('CLAUDE.md','utf8').replace(/\r/g,'')].length)"`),
    AGENTS.md ≤ 1000 righe (obiettivo 600), `doc/guide/<tema>.md` ≤ 500 righe. Chi sfora non taglia
    in chiusura: lo dice e propone lo scorporo (prompt 05/06).
-4. **Stato**: ogni spec apre con la riga `> **Stato**: …` (scritta · in implementazione il <data>,
-   branch · implementata il <data>, branch `feature/NN-…` (il commit precede la PR, quindi il
-   numero della PR lo scrive il commit di chiusura, D-41) · in esercizio il <data>, PR #N · ritirata il
-   <data>); lo stesso
-   stato sta in § 5 qui e, per la spec corrente, in `CLAUDE.md § Current Status` → Latest. Si
-   chiude con `grep -n "Stato" doc/v1/*.md` che dice la stessa cosa ovunque.
+4. **Stato** (dal 2026-12-17): vive in § 5 qui e, per la spec corrente, in `CLAUDE.md § Current
+   Status` → Latest. scritta · riletta · unita il <data> (lo scrive il commit della sessione che
+   implementa: la riga arriva su `main` con il merge), con ciò che la spec deve ancora alla
+   produzione (che cosa, il comando, l'ordine); la sessione dopo toglie il debito dalla riga quando
+   lo trova pagato. Il file di una spec esce con il suo commit; la sua riga resta. La riga
+   `> **Stato**: …` in testa a una spec viva dice solo scritta e riletta. Fino alla 07 gli stati
+   erano: implementata il <data>, branch `feature/NN-…` · in esercizio il <data>, PR #N · ritirata
+   il <data>. Si chiude con `grep -n "Stato" doc/v1/*.md`, che dice la stessa cosa ovunque.
 5. **In esercizio** vuol dire: PR mergiata su `main` E deploy di produzione su Vercel verde E la
    misura di chiusura della spec rifatta in produzione (ogni spec la dichiara in § 8). Per 01–04,
    che vivono prima del deploy: PR mergiata su `main` E il collaudo di § 7 annotato in CLAUDE.md;
    la 05 rifà in produzione le misure di chiusura di 01–04. Dalla 05 la misura in produzione si
-   fa dopo il merge e il suo esito entra nel commit di chiusura della stessa sessione (D-41).
-6. **Ritiro**: una spec in esercizio si ritira con `doc/v1/PROMPT-RITIRO.md` (generato il
-   2026-10-24 con `claude-config/prompts/08_CREA_RITIRO_SPEC.md`, in una sessione a sé fra la
-   lettura adversariale e la spec 01): verifica criterio per criterio, travaso in AGENTS.md /
-   `doc/guide/` / CLAUDE.md, `git rm` della spec; l'indice resta finché vive una spec; l'ultimo
-   ritiro porta via la cartella.
+   fa dopo il merge; dal 2026-12-17 (D-41 emendata) è un debito scritto nella riga della spec in
+   § 5, e una riga «unita» senza debiti è una spec in esercizio.
+6. **Il ciclo** (2026-12-17): una sessione per spec, `/implementa`. Implementa la spec, la collauda
+   dalla A alla G, la fa leggere da agenti che non l'hanno scritta, porta regole, file e trappole
+   nei documenti del repo e la cancella, tutto in un commit, all'«ok» dell'owner, che qui si ferma
+   alla PR aperta (WORKFLOW.md § 3). La sessione dopo implementa la spec seguente. Il ritiro in una
+   sessione a sé non esiste più: 01–06 sono state ritirate così (`git log -- doc/v1/`). L'indice
+   resta finché vive una spec; l'ultima spec porta via la cartella (§ 8).
 7. **Dati dell'owner**: nessuna bolletta vera, nessun POD/PDR, numero di fattura, codice cliente,
    indirizzo, nome, fornitore o importo dell'owner nei file tracciati, nei commit e nelle PR
    (WORKFLOW.md § 1.6, repo pubblico). Le bollette di prova sono **sintetiche e generate**
    (`pnpm fixture:bills`, fornitori inventati come «Fenicottero Energia», numeri tondi); il PUN
    non entra mai nel repo (D-32).
 8. **Prove sui servizi veri**: Claude e Blob si testano con fixture e fake, mai contro i servizi;
-   una chiamata reale si fa solo nel collaudo guidato (§ 7 di ogni spec) con l'OK dell'owner, ed è
+   una chiamata reale si fa solo nel collaudo (§ 7 di ogni spec) con l'OK dell'owner, ed è
    sempre dichiarata con il suo effetto (scrittura su Blob, riga nel DB) e il suo costo (≈ 0,30 $
    a bolletta con Opus 5.5: la stima di T-23 per una bolletta di 8 pagine è 0,31 $).
 9. **Ogni rinvio ha un erede**: una spec successiva per nome o `CLAUDE.md § Not yet present`.
@@ -381,3 +387,47 @@ questa tabella e OGNI spec viva che lo cita (testo e prompt in fondo).
 11. **Isolamento per utente**: ogni spec che aggiunge una lettura o una scrittura di dati
     dell'utente aggiunge la coppia di test «risorsa propria (passa) / risorsa altrui (rifiutata)»
     (WORKFLOW § 2) e, se tocca una route, la stessa coppia in Playwright.
+
+## 8. Le spec ancora da implementare, e come si chiude una spec
+
+Spec vive: 08, poi 09; una spec unita esce da questa riga.
+
+Oltre ai passi di `/implementa`, chiudere una spec di questa serie vuol dire (2026-12-17, dal prompt
+di ritiro che ha servito 01–06; `git log -- doc/v1/`):
+
+- **il suo stato vive in** § 5 (la colonna Stato, e «Dipende da» nella riga seguente), nella riga
+  «**Dipende da**» in testa alla spec seguente, nel paragrafo sotto la tabella di § 5 («prossimo
+  passo»), in `CLAUDE.md § Current Status` → Latest (una riga che sostituisce la precedente) e, solo
+  quando cambia ciò che l'app fa per chi la usa, nella riga «**Status (<data>)**» di `README.md`
+  (09: v1 completa). `grep -n "Stato" doc/v1/*.md`, `grep -n "Dipende da" doc/v1/*.md` e
+  `git grep -n -E "unita|in esercizio|Status \(" -- CLAUDE.md README.md doc/v1/00-INDICE.md` dicono
+  la stessa cosa ovunque;
+- **i contratti di § 6** che la spec ha creato con un nome o una firma diversi si correggono qui e
+  in ogni spec viva che li cita;
+- **le etichette della serie nel codice** si cercano con
+  `git grep -n -E "\b(D|T|C|P)-[0-9]+\b|\bspec [0-9]{2}\b|doc/v1" -- src scripts tests drizzle data public '*.config.*' vercel.json package.json .env.example`:
+  zero esiti attesi (regola 1). Nei documenti fuori da `doc/v1/` un rimando alla spec che esce si
+  riscrive: un «*(from spec NN)*» di AGENTS.md diventa la data, una riga di WORKFLOW.md § 3 perde
+  «spec NN» e tiene il perché;
+- **il DDL** sono solo migrazioni drizzle generate con `pnpm db:generate` e committate in `drizzle/`
+  (mai `drizzle-kit push`, AGENTS.md § 4), additive. In produzione vanno con `pnpm db:migrate:prod`
+  **prima** del merge, dopo la PR, con un sì dell'owner. La prova che è stato speso: uno script
+  `tsx` usa e getta di sola lettura con `loadProductionTarget()` e `createDb` (WORKFLOW.md § 3
+  «Inspecting real data state») stampa le righe di `__drizzle_migrations`, una per ogni file di
+  `drizzle/` (quattro file al 2026-12-18; la 08 porta il quinto, `0004`), e i nomi delle tabelle,
+  mai una riga dell'owner. Un DDL distruttivo va dopo il deploy del codice che non legge più la
+  colonna, e da solo;
+- **il deploy di un merge è fatto** quando `vercel ls` dice «Ready»; i deploy dei rami sono
+  «Canceled» per l'`ignoreCommand` di `vercel.json` e non contano;
+- **il caso reale non si aspetta**: la prima bolletta dell'acqua con la casa nuova (D-21), il
+  fotovoltaico (D-29), il 4 ottobre nel calendario delle fasce fino al PDF GME di ottobre 2027
+  (T-26), un fornitore mai visto dall'estrazione. Quando arriva diventa feedback, e poi una spec
+  nuova;
+- **il giorno dell'ultima spec** (la 09) le decisioni, le regole e i contratti ancora veri vanno nei
+  documenti del repo prima che la cartella esca: una regola di tutto il repo in AGENTS.md (regola,
+  data, dove è fissata), una narrazione nella guida del suo tema, una regola di sessione in
+  WORKFLOW.md § 3, la storia della serie con le date in `README.md § Documentation`; ogni rimando a
+  `doc/v1/` si riscrive verso `git log -- doc/v1`. Ciò che la 09 deve ancora alla produzione (i
+  passi sui telefoni e il toast del deploy successivo: sua § 8) passa in `CLAUDE.md § Current
+  Status` → Latest; «v1 completa», in CLAUDE.md e nello stato di README.md, la scrive la sessione
+  che lo trova pagato.

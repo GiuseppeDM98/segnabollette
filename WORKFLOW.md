@@ -221,6 +221,9 @@ one stops the session. pnpm is the package manager (`packageManager: pnpm@11.22.
 
 Browser tests: workers 2 · isolation one `e2e.db` shared, the seed users read-only, every writing test signs up its own user (paths in `tests/e2e/helpers.ts`) · whole run 2,1 min on 2026-11-28 (81 tests)
 
+The suite and the whole Vitest run go through `corsa.mjs` (§ 2) without `--porte`: the suite starts
+its own servers (:3100 and :3101), and the database is a file (2026-12-17).
+
 ### The isolated environment
 
 - **Database**: `TURSO_DATABASE_URL="file:local.db"` in `.env.local` is the development database;
@@ -238,7 +241,7 @@ Browser tests: workers 2 · isolation one `e2e.db` shared, the seed users read-o
   with `claude-opus-5-5`); in the app an extraction starts only from the «Estrai» button, which
   shows the estimate.
 
-### Test identities (obligations 4 and 5)
+### Test identities, and the before and after (obligations 4 and 5)
 
 - `pnpm dev` on :3000 with `.env.local` (`SIGNUP_ENABLED="true"` locally). `pnpm db:seed` creates
   two seed users, `seed-a@example.test` and `seed-b@example.test`, password `seed-password-1`,
@@ -247,10 +250,32 @@ Browser tests: workers 2 · isolation one `e2e.db` shared, the seed users read-o
   and saves `playwright/.auth/<user>.json` (gitignored), then opens the page already
   authenticated. Isolation checks use the pair: seed A's resource (must open) and seed B's
   resource (must be refused) with the same request.
-- Phones (camera capture on Android and iPhone, installing the PWA, the offline queue on a real
-  device) are the only part the owner must do by hand (the camera since 2026-10-26, the rest with
-  spec 09): a probe cannot press
-  "Add to Home Screen".
+- **The before and the after** (2026-12-17) are captured by the `collaudo` skill on that server
+  and that seed, at 390 × 844 first and at 1280 (the suite's `mobile` and `desktop` projects). In
+  the plan, `accesso` is the sign-in form itself (email and password, no OAuth, no MFA):
+  `{ "url": "/accedi", "passi": [["scrivi", "Email", "seed-a@example.test"], ["scrivi", "Password",
+  "seed-password-1"], ["clic", "Accedi"]] }`. The pages: `/`, `/forniture`, `/forniture/<id>`,
+  `/bollette`, `/bollette/<id>`, `/bollette/<id>/modifica`, `/bollette/nuova`, `/bollette/carica`,
+  `/bollette/importa`, `/bollette/da-rivedere`, `/bollette/revisione/<id>`, `/letture`,
+  `/impostazioni`, `/accedi`, `/registrati`.
+- **Out of reach of a capture**: a real extraction (a paid call; the fakes are in
+  `doc/guide/estrazione.md` § 12) and what only a phone does (below).
+
+### The owner's steps here
+
+The closed list of § 2, obligation 4, as it falls in this repo (2026-12-17):
+
+- **Production**: merging into `main` (it deploys: Branches, below); `pnpm db:migrate:prod`, before
+  the merge that needs the new schema; a script run with `--prod`; what a spec measures in
+  production after its merge. The session runs a production command only on the owner's yes to
+  that command.
+- **A real phone**: camera capture on Android and iPhone (since 2026-10-26), installing the PWA and
+  the offline queue on a real device (with spec 09): a probe cannot press "Add to Home Screen".
+- **A paid call**: a real extraction (≈ 0,30 $ per bill with `claude-opus-5-5`), its estimated cost
+  stated first (The isolated environment, above).
+- **One more, the owner's decision of 2026-10-24**: the yearly GME zip of the PUN is downloaded by
+  hand (the GME terms of use forbid an automated download); the session runs the import on the
+  path the owner gives.
 
 ### Inspecting real data state
 
@@ -265,13 +290,15 @@ row can be read.
 
 `main` is the default and the integration branch **and production** (a merged PR deploys, since 2026-10-25).
 One branch per spec (`feature/NN-slug`, named in the spec header), one squashed commit, one PR to
-`main` (since 2026-10-25, a second branch `docs/<NN>-in-esercizio` for the closing commit after the
-production verification, § Where things are recorded); the monthly ARERA refresh (spec 08) uses `feature/riferimenti-<YYYY-MM>`. No `develop`, no
+`main`; the monthly ARERA refresh (spec 08) uses `feature/riferimenti-<YYYY-MM>`. No `develop`, no
 preview deployments: the ignored build step of `vercel.json` skips the build of every branch other
-than `main` (verification runs locally, and in production after the merge). A fix found after the
-closing commit goes on its own branch `fix/<slug>`, one squashed commit and a PR, like any change
-to `main` (2026-10-25: the `ignoreCommand` fix `4b5ee0a` went to `main` directly, a one-off the
-owner accepted).
+than `main` (verification runs locally, and in production after the merge).
+**The owner's «ok» stops at the pull request, opened** (2026-12-17): commit, push, PR. The merge is
+the owner's, or the session's when the owner writes «ok, unisci» (`gh pr merge <n> --merge`: a
+merge commit, like every spec so far, `git log origin/main --merges`). The next session deletes
+the merged branch. A fix found after the merge goes on its own branch `fix/<slug>`, one squashed
+commit and a PR, like any change to `main` (2026-10-25: the `ignoreCommand` fix `4b5ee0a` went to
+`main` directly, a one-off the owner accepted).
 
 ### Where things are recorded
 
@@ -282,24 +309,23 @@ owner accepted).
   repo · `doc/guide/<tema>.md` if it is a domain lesson · WORKFLOW.md if it is a session rule ·
   CLAUDE.md if it is project status · a comment on the right line if it is the why of a line).
   Every item is written to its destination before the file is deleted.
-- **A verification in production happens after the merge** (2026-10-24, specs 05–09; revised
-  2026-10-25, owner's decision): the session makes its implementation commit and its PR **before**
-  the merge (status «implementata»); after the merge, in the same session, the owner and the agent
-  run the production verification, then the session closes like any other:
-  outcome, gotchas and the status «in esercizio» written where they belong, `SESSION_NOTES.md`
-  deleted, one closing commit on `docs/<NN>-in-esercizio` from the updated `main`, and its PR. It
-  is the one exception to rule 1.3: such a session has two commits, the implementation and the
-  closing one.
+- **What a spec owes to production is the owner's, after the merge** (2026-10-24, specs 05–09;
+  revised 2026-10-25; amended 2026-12-17, the owner's decision on the method): a session has one
+  commit, made before the merge, and no closing commit. The production steps a spec names (a
+  migration before the merge, an import, the closing measure) are given to the owner one per
+  message, with the expected outcome, while the session is still open. What is left stays in the
+  spec's row of `doc/v1/00-INDICE.md § 5` (in `CLAUDE.md` → Latest once the series is closed): the
+  next session takes it out when it finds it done, and writes outcome and gotchas where they belong.
 - **The outcome of a verification** goes in `CLAUDE.md § Current Status → Latest`, one line, and
   replaces the previous entry; the session's signals (test counts, E2E runs, skipped phases) go in
-  the commit message. During the v1 series the same status is written in the spec's `Stato` line
-  and in `doc/v1/00-INDICE.md § 5`.
+  the commit message. During the v1 series the same status is written in `doc/v1/00-INDICE.md § 5`
+  (the spec's file leaves with the commit, 2026-12-17).
 - **`Draft Release Temp.md`** (public repo: the session that changes the app maintains it): a GitHub
   Release draft that accumulates until the owner tags. Model: title `# Draft release`, a quote
   line with the date range, then groups per area of the app in navigation order (Casa, Bollette,
   Letture, Forniture, Impostazioni, Import, Riferimenti di mercato, PWA, Deploy), each a bullet
   list of `- Added/Fixed/Improved …`, two sentences at most, user-facing English, no file names,
-  no owner data, never "spec retired". Ceiling 60,000 characters.
+  no owner data, never that a spec was done. Ceiling 60,000 characters.
 - **Nothing of the owner's data in a tracked file, commit message or PR** (rule 1.6, no exception:
   public repo). No real bill, POD, PDR, invoice number, supplier account, address or amount: bill
   fixtures are synthetic and generated (`pnpm fixture:bills`), test numbers invented and round.

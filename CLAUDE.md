@@ -1,8 +1,8 @@
 # CLAUDE.md — segnabollette
 
 > **Read [WORKFLOW.md](WORKFLOW.md) before starting**: standing session rules (one branch and one
-> commit per session, never commit without approval, answer in Italian) and the guided-verification
-> protocol. A new rule stated in a session is added there, in that session's commit.
+> commit per session, never commit without approval, answer in Italian) and the verification every
+> change goes through. A new rule stated in a session is added there, in that session's commit.
 
 ## Project Overview
 A tracker of household utility bills and prices — electricity, gas, water, and flat-fee utilities
@@ -41,7 +41,9 @@ sees in **README.md**; the v1 plan in **`doc/v1/`** (index `00-INDICE.md`).
   months ending at each month (fix branch `fix/costo-unitario-12-mesi`), year over year follows the range (lines per calendar year over 24 months
   and everything), the people in each house over time (migration 0003, marks on the cost charts,
   per-person tiles), and gas reviews no longer carry a band. **Still open**: a re-billed month and the «IVA inclusa» warning still await a real extraction
-  (`doc/guide/estrazione.md` § 11). **Next**: retire spec 07, then spec 08.
+  (`doc/guide/estrazione.md` § 11). **Next**: spec 08
+  (`/implementa doc/v1/08-riferimenti-di-mercato.md`; the file of spec 07 left on 2026-12-18, with the
+  retirement step: `doc/v1/00-INDICE.md § 7`).
 
 ## Architecture Snapshot (database, access, test harness, data model, engine, the manual-entry UI, the dashboard, the extraction and the bulk import exist; the rest as specified)
 - **Exists**: `src/lib/env-schema.ts` + `env.ts` (the only reader of `process.env`);
@@ -171,7 +173,6 @@ None.
 ## Key Files
 - `doc/v1/00-INDICE.md` — the series index: theme, decisions D-N, choices T-N, order, shared
   contracts C-N, series rules. `doc/v1/NN-*.md` — one spec per implementation session.
-  `doc/v1/PROMPT-RITIRO.md` — the prompt that retires a spec once it is in service.
 - `COMMENTS.md`, `DEVELOPMENT_GUIDELINES.md` — binding for every line of code.
 
 ## Design Context

@@ -98,7 +98,7 @@ E2E run needs `pnpm exec playwright install chromium`.
 | [`doc/guide/deploy.md`](doc/guide/deploy.md) | Vercel, Turso and Blob choices, the production scripts, limits, rotating the secrets |
 | [`SETUP.md`](SETUP.md) | From clone to your own deployment on Vercel + Turso + Blob |
 | [`DESIGN.md`](DESIGN.md), [`PRODUCT.md`](PRODUCT.md) | The visual system (tokens, type, components) and the product voice |
-| [`WORKFLOW.md`](WORKFLOW.md) | Session rules and the guided-verification protocol |
+| [`WORKFLOW.md`](WORKFLOW.md) | Session rules and the verification protocol |
 | [`doc/v1/00-INDICE.md`](doc/v1/00-INDICE.md) | The v1 series: decisions, order, shared contracts, one spec per session |
 | [`COMMENTS.md`](COMMENTS.md), [`DEVELOPMENT_GUIDELINES.md`](DEVELOPMENT_GUIDELINES.md) | Binding code and comment guidelines |
 
